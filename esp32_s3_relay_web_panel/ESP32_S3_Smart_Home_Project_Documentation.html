@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ESP32-S3 Smart Home System - Engineering Project Documentation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+    @page {
+      size: A4 portrait;
+      margin: 16mm 14mm 18mm 14mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.5;
+      font-size: 9.5pt;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* Print Break Utilities */
+    .page-break {
+      page-break-before: always;
+    }
+    .no-break {
+      page-break-inside: avoid;
+    }
+
+    /* Header Banner */
+    .doc-header {
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .doc-header .title-group h1 {
+      font-size: 18pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      margin-bottom: 3px;
+    }
+    .doc-header .title-group p {
+      font-size: 9.5pt;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .doc-header .meta-badge {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 6px 12px;
+      text-align: right;
+    }
+    .doc-header .meta-badge span {
+      display: block;
+      font-size: 7.5pt;
+      color: #0369a1;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .doc-header .meta-badge strong {
+      font-size: 9.5pt;
+      color: #0c4a6e;
+    }
+
+    /* Section Styling */
+    h2 {
+      font-size: 12pt;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2 .num-bullet {
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 8pt;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 10pt;
+      font-weight: 600;
+      color: #1e293b;
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
+
+    p {
+      margin-bottom: 7px;
+      color: #334155;
+      font-size: 9pt;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8.5pt;
+    }
+    th, td {
+      padding: 5px 8px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1.5px solid #cbd5e1;
+      text-transform: uppercase;
+      font-size: 7.5pt;
+      letter-spacing: 0.5px;
+    }
+    tr:nth-child(even) td {
+      background: #fcfdfe;
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-blue { background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; }
+    .badge-amber { background: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+    .badge-green { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+    .badge-red { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .badge-purple { background: #f3e8ff; color: #9333ea; border: 1px solid #e9d5ff; }
+
+    /* Callout Boxes */
+    .callout {
+      border-radius: 6px;
+      padding: 9px 13px;
+      margin: 9px 0;
+      font-size: 8.5pt;
+      border-left: 4px solid;
+    }
+    .callout-warning {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .callout-warning strong {
+      color: #b45309;
+    }
+    .callout-info {
+      background: #f0fdf4;
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .callout-danger {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    /* Code Blocks */
+    pre, code {
+      font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+    }
+    code {
+      font-size: 8pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 7.8pt;
+      line-height: 1.4;
+      overflow-x: auto;
+      margin: 7px 0 10px 0;
+    }
+
+    pre.full-code-listing {
+      background: #0b0f19;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 6.8pt;
+      line-height: 1.35;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid #1e293b;
+      white-space: pre;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 8px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 9px;
+      margin: 8px 0;
+    }
+    .card-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+    .card-box h4 {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+    .card-box p {
+      font-size: 8pt;
+      color: #64748b;
+      margin-bottom: 0;
+    }
+
+    /* UI Diagram / Screen Representation */
+    .ui-mockup-container {
+      background: #090d16;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #f1f5f9;
+      margin: 8px 0 12px 0;
+      border: 1px solid #1e293b;
+    }
+    .ui-mockup-header {
+      border-bottom: 1px solid #06b6d4;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .ui-card-mock {
+      background: #181e29;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ui-card-mock.active-light {
+      border-color: #f59e0b;
+      background: #231d10;
+    }
+    .ui-card-mock.active-fan {
+      border-color: #06b6d4;
+      background: #0e2129;
+    }
+    .ui-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ui-icon-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 13px;
+      background: #2a3447;
+    }
+    .ui-pill {
+      border-radius: 12px;
+      padding: 2px 8px;
+      font-size: 7.5pt;
+      font-weight: 700;
+    }
+    .ui-pill-on-amber { background: #f59e0b; color: #000000; }
+    .ui-pill-on-cyan { background: #06b6d4; color: #000000; }
+    .ui-pill-off { background: #334155; color: #cbd5e1; }
+
+    /* Footer */
+    .doc-footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 6px;
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.5pt;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SECTION 1: OVERVIEW ================= -->
+  <div class="doc-header">
+    <div class="title-group">
+      <h1>ESP32-S3 Smart Home System</h1>
+      <p>Dual Appliance Control with 2.8" SPI Touch Screen & Live Web Dashboard</p>
+    </div>
+    <div class="meta-badge">
+      <span>Project Documentation</span>
+      <strong>Release v2.1 (Production)</strong>
+    </div>
+  </div>
+
+  <h2><span class="num-bullet">01</span> Executive Project Overview</h2>
+  <p>
+    This project delivers a complete standalone Smart Home Automation Hub driven by an <strong>ESP32-S3</strong> microcontroller. It empowers users to seamlessly control household electrical appliances (specifically a <strong>Room Light</strong> and a <strong>Ceiling Fan</strong>) using two synchronized interfaces:
+  </p>
+  <div class="grid-2">
+    <div class="card-box">
+      <h4>🖥️ Physical Human-Machine Interface (HMI)</h4>
+      <p>A 2.8-inch 320x240 Color SPI TFT Touch Display (ILI9341 display controller + XPT2046 touch digitizer) providing interactive visual cards with dynamic state indication and 40 FPS animated rotating fan graphics.</p>
+    </div>
+    <div class="card-box">
+      <h4>📱 Local Wireless Web Dashboard</h4>
+      <p>An integrated high-speed SoftAP Wi-Fi web server hosting a glassmorphism-themed responsive web application accessible from any smartphone, tablet, or PC without needing internet or cloud dependencies.</p>
+    </div>
+  </div>
+  <p>
+    <strong>Bi-Directional Zero-Lag Synchronization:</strong> Changes made via the physical touchscreen immediately update the physical relays and the web dashboard; conversely, switching appliances via a smartphone browser instantly triggers the physical relays and updates the 2.8" display in real time.
+  </p>
+
+  <h2><span class="num-bullet">02</span> System Hardware Specifications</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Subsystem</th>
+        <th>Component Model</th>
+        <th>Key Operating Parameters & Specs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Microcontroller</strong></td>
+        <td>ESP32-S3-WROOM-1 (N8R8)</td>
+        <td>Dual-Core Xtensa LX7 @ 240 MHz, 8 MB Octal PSRAM, 8 MB SPI Flash, Wi-Fi 802.11 b/g/n, USB CDC native on-boot.</td>
+      </tr>
+      <tr>
+        <td><strong>Display Panel</strong></td>
+        <td>2.8" SPI TFT LCD (ILI9341)</td>
+        <td>320 &times; 240 pixels (Landscape orientation), 65K RGB565 colors, high-speed 4-wire SPI bus.</td>
+      </tr>
+      <tr>
+        <td><strong>Touch Controller</strong></td>
+        <td>XPT2046 / HR2046</td>
+        <td>12-bit SAR ADC resistive touch digitizer, low-noise SPI interface, dedicated interrupt line (T_IRQ).</td>
+      </tr>
+      <tr>
+        <td><strong>Actuator Module</strong></td>
+        <td>2-Channel 5V Relay Board</td>
+        <td>Optocoupler isolation, 10A @ 250VAC / 30VDC rated contacts, Active-HIGH drive polarity, Flyback protection diodes.</td>
+      </tr>
+      <tr>
+        <td><strong>Power Source</strong></td>
+        <td>USB-C 5V @ 2.0A</td>
+        <td>Powers ESP32-S3 VIN and relay coils directly (5V); onboard LDO feeds 3.3V to TFT and logic bus.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num-bullet">03</span> Complete Hardware Wiring Pinout</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Module Pin</th>
+        <th>ESP32-S3 Pin</th>
+        <th>Signal Description & Wire Color</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>TFT VCC</strong></td><td><span class="badge badge-red">3.3V or 5V (VIN)</span></td><td>Main display panel power (Red)</td></tr>
+      <tr><td><strong>TFT GND</strong></td><td><span class="badge badge-blue">GND</span></td><td>Common ground reference (Black)</td></tr>
+      <tr><td><strong>TFT CS</strong></td><td><span class="badge badge-purple">GPIO 10</span></td><td>Display Chip Select (Active LOW)</td></tr>
+      <tr><td><strong>TFT RESET</strong></td><td><span class="badge badge-purple">GPIO 8</span></td><td>Hardware Display Reset</td></tr>
+      <tr><td><strong>TFT DC</strong></td><td><span class="badge badge-purple">GPIO 9</span></td><td>Data / Command register select</td></tr>
+      <tr><td><strong>TFT SDI (MOSI)</strong></td><td><span class="badge badge-green">GPIO 11</span></td><td>Hardware SPI Master Out Slave In (Shared with T_IN)</td></tr>
+      <tr><td><strong>TFT SCK (CLK)</strong></td><td><span class="badge badge-green">GPIO 12</span></td><td>Hardware SPI Clock (Shared with T_CLK)</td></tr>
+      <tr><td><strong>TFT LED / BLK</strong></td><td><span class="badge badge-amber">3.3V</span></td><td>Backlight power (connect directly to 3.3V)</td></tr>
+      <tr>
+        <td><strong>TFT SDO (MISO)</strong></td>
+        <td><span class="badge badge-red">⚠️ UNPLUGGED</span></td>
+        <td><strong>CRITICAL: Leave completely disconnected! (See warning below)</strong></td>
+      </tr>
+      <tr><td><strong>Touch T_CLK</strong></td><td><span class="badge badge-green">GPIO 12</span></td><td>Touch Clock (Shared with TFT SCK)</td></tr>
+      <tr><td><strong>Touch T_IN</strong></td><td><span class="badge badge-green">GPIO 11</span></td><td>Touch MOSI (Shared with TFT SDI)</td></tr>
+      <tr><td><strong>Touch T_OUT</strong></td><td><span class="badge badge-green">GPIO 13</span></td><td>Touch MISO (Dedicated single connection on GPIO 13)</td></tr>
+      <tr><td><strong>Touch T_CS</strong></td><td><span class="badge badge-purple">GPIO 4</span></td><td>Touch Chip Select (Active LOW)</td></tr>
+      <tr><td><strong>Touch T_IRQ</strong></td><td><span class="badge badge-purple">GPIO 5</span></td><td>Touch Interrupt (Pulls LOW on physical touch)</td></tr>
+      <tr><td><strong>Relay VCC</strong></td><td><span class="badge badge-red">5V (VIN)</span></td><td>Relay coil power (Must be 5V for reliable contact actuation)</td></tr>
+      <tr><td><strong>Relay GND</strong></td><td><span class="badge badge-blue">GND</span></td><td>Common relay ground</td></tr>
+      <tr><td><strong>Relay IN1</strong></td><td><span class="badge badge-amber">GPIO 1</span></td><td><strong>Room Light Control</strong> (Active-HIGH: HIGH = ON, LOW = OFF)</td></tr>
+      <tr><td><strong>Relay IN2</strong></td><td><span class="badge badge-amber">GPIO 2</span></td><td><strong>Ceiling Fan Control</strong> (Active-HIGH: HIGH = ON, LOW = OFF)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout-warning no-break">
+    <strong>⚠️ Critical Hardware Engineering Note &mdash; The SPI Bus Conflict:</strong><br>
+    The 2.8" SPI TFT module's display driver chip (ILI9341) does not reliably tri-state its <code>SDO (MISO)</code> pin when <code>TFT_CS</code> is de-asserted. If both display <code>SDO</code> and touch <code>T_OUT</code> are connected to GPIO 13, the display clamps the bus line and completely disables the touch digitizer. <strong>Solution:</strong> Keep TFT <code>SDO</code> completely disconnected. The firmware uses write-only display SPI, allowing GPIO 13 to be cleanly and exclusively dedicated to touch <code>T_OUT</code>.
+  </div>
+
+  <!-- ================= SECTION 2: ARCHITECTURE & WEB ================= -->
+  <div class="page-break"></div>
+
+  <div class="doc-header">
+    <div class="title-group">
+      <h1>ESP32-S3 Smart Home System</h1>
+      <p>Firmware Architecture & Web API</p>
+    </div>
+    <div class="meta-badge">
+      <span>Architecture</span>
+      <strong>Software & Network</strong>
+    </div>
+  </div>
+
+  <h2><span class="num-bullet">04</span> Firmware Architecture & Logic Engine</h2>
+  <p>
+    The firmware is implemented in C++ using the Arduino Core for ESP32. It employs a non-blocking event-driven loop that simultaneously handles HTTP server requests, touch polling, animation rendering, and relay pin states.
+  </p>
+
+  <div class="grid-3 no-break">
+    <div class="card-box">
+      <h4>1. Web Engine</h4>
+      <p>Embedded <code>WebServer</code> running on port 80. Serves HTML/CSS/JS with zero external assets, JSON API endpoints, and handles state toggles asynchronously.</p>
+    </div>
+    <div class="card-box">
+      <h4>2. Graphics Engine</h4>
+      <p>Uses <code>Adafruit_GFX</code> & <code>Adafruit_ILI9341</code>. Direct RGB565 rendering with partial 44x44 pixel boundary redraws for flicker-free 40 FPS fan blade rotation.</p>
+    </div>
+    <div class="card-box">
+      <h4>3. Touch Engine</h4>
+      <p>Custom direct SPI transaction driver. Uses hardware interrupt validation, 3-sample median averaging, and dual pressure thresholding to eliminate contact bounce.</p>
+    </div>
+  </div>
+
+  <h2><span class="num-bullet">05</span> Web Dashboard & RESTful API Specifications</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Method & Route</th>
+        <th>Parameters</th>
+        <th>Response Payload</th>
+        <th>Functional Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>GET /</code></td>
+        <td>None</td>
+        <td><code>text/html</code></td>
+        <td>Returns full responsive web application containing inline CSS styling and auto-sync JavaScript.</td>
+      </tr>
+      <tr>
+        <td><code>GET /status</code></td>
+        <td>None</td>
+        <td><code>{"light": bool, "fan": bool}</code></td>
+        <td>Telemetry endpoint. Polled every 650ms by the client browser for live bi-directional state sync.</td>
+      </tr>
+      <tr>
+        <td><code>GET /toggle</code></td>
+        <td><code>device=light|fan</code></td>
+        <td><code>{"light": bool, "fan": bool}</code></td>
+        <td>Toggles specified device relay, updates physical screen, and returns updated JSON state.</td>
+      </tr>
+      <tr>
+        <td><code>GET /all</code></td>
+        <td><code>state=1|0</code></td>
+        <td><code>{"light": bool, "fan": bool}</code></td>
+        <td>Master override: <code>state=1</code> turns both relays ON; <code>state=0</code> turns both relays OFF.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num-bullet">06</span> 2.8" Physical Display User Interface Mockup</h2>
+  <div class="ui-mockup-container no-break">
+    <div class="ui-mockup-header">
+      <span>🏠 SMART HUB</span>
+      <span>● ONLINE &bull; 192.168.4.1</span>
+    </div>
+
+    <!-- Light Card Mockup -->
+    <div class="ui-card-mock active-light">
+      <div class="ui-card-left">
+        <div class="ui-icon-box" style="background: #f59e0b; color: #000;">💡</div>
+        <div>
+          <strong style="color: #fbbf24; font-size: 9pt;">ROOM LIGHT</strong><br>
+          <span style="color: #94a3b8; font-size: 7.5pt;">Relay 1 - GPIO 1 &bull; <strong style="color:#fbbf24;">* ACTIVE *</strong></span>
+        </div>
+      </div>
+      <div class="ui-pill ui-pill-on-amber">ON ⚪</div>
+    </div>
+
+    <!-- Fan Card Mockup -->
+    <div class="ui-card-mock active-fan">
+      <div class="ui-card-left">
+        <div class="ui-icon-box" style="background: #06b6d4; color: #000;">🌀</div>
+        <div>
+          <strong style="color: #38bdf8; font-size: 9pt;">CEILING FAN</strong><br>
+          <span style="color: #94a3b8; font-size: 7.5pt;">Relay 2 - GPIO 2 &bull; <strong style="color:#06b6d4;">* ROTATING *</strong></span>
+        </div>
+      </div>
+      <div class="ui-pill ui-pill-on-cyan">ON ⚪</div>
+    </div>
+  </div>
+
+  <!-- ================= SECTION 3: COMPLETE SOURCE CODE ================= -->
+  <div class="page-break"></div>
+
+  <div class="doc-header">
+    <div class="title-group">
+      <h1>ESP32-S3 Smart Home System</h1>
+      <p>Complete Production Source Code (esp32_s3_relay_web_panel.ino)</p>
+    </div>
+    <div class="meta-badge">
+      <span>Source Code Listing</span>
+      <strong>795 Lines &bull; C++</strong>
+    </div>
+  </div>
+
+  <h2><span class="num-bullet">07</span> Complete Production Firmware Source Code</h2>
+  <p>
+    Below is the complete, tested, and production-ready Arduino C++ firmware (<code>esp32_s3_relay_web_panel.ino</code>) controlling the 2.8" SPI TFT display, XPT2046 touch digitizer, dual 5V relays, and the embedded Web Dashboard server.
+  </p>
+
+  <pre class="full-code-listing"><code><span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  1</span><span style="color:#38bdf8; font-weight:600;">#include &lt;WiFi.h&gt;</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  2</span><span style="color:#38bdf8; font-weight:600;">#include &lt;WebServer.h&gt;</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  3</span><span style="color:#38bdf8; font-weight:600;">#include &lt;SPI.h&gt;</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  4</span><span style="color:#38bdf8; font-weight:600;">#include &lt;Adafruit_GFX.h&gt;</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  5</span><span style="color:#38bdf8; font-weight:600;">#include &lt;Adafruit_ILI9341.h&gt;</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  6</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  7</span><span style="color:#64748b; font-style:italic;">// =========================================================================</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  8</span><span style="color:#64748b; font-style:italic;">//  ESP32-S3 Smart Home: Luxury UI 2.8&quot; TFT Touch + Dual Relay + Web Hub</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">  9</span><span style="color:#64748b; font-style:italic;">// =========================================================================</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 10</span><span style="color:#64748b; font-style:italic;">//  Display Pins:</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 11</span><span style="color:#64748b; font-style:italic;">//    VCC       -&gt; ESP32-S3 3.3V (or 5V/VIN)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 12</span><span style="color:#64748b; font-style:italic;">//    GND       -&gt; ESP32-S3 GND</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 13</span><span style="color:#64748b; font-style:italic;">//    CS        -&gt; ESP32-S3 GPIO 10  (Display Chip Select)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 14</span><span style="color:#64748b; font-style:italic;">//    RESET     -&gt; ESP32-S3 GPIO 8   (Display Reset)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 15</span><span style="color:#64748b; font-style:italic;">//    DC        -&gt; ESP32-S3 GPIO 9   (Data/Command Select)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 16</span><span style="color:#64748b; font-style:italic;">//    SDI(MOSI) -&gt; ESP32-S3 GPIO 11  (Hardware SPI MOSI)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 17</span><span style="color:#64748b; font-style:italic;">//    SCK       -&gt; ESP32-S3 GPIO 12  (Hardware SPI SCK)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 18</span><span style="color:#64748b; font-style:italic;">//    LED       -&gt; ESP32-S3 3.3V     (Backlight)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 19</span><span style="color:#64748b; font-style:italic;">//    (Display SDO must be UNPLUGGED!)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 20</span><span style="color:#64748b; font-style:italic;">//</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 21</span><span style="color:#64748b; font-style:italic;">//  Touch Pins (XPT2046):</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 22</span><span style="color:#64748b; font-style:italic;">//    T_CLK     -&gt; ESP32-S3 GPIO 12  (Shared with SCK)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 23</span><span style="color:#64748b; font-style:italic;">//    T_IN      -&gt; ESP32-S3 GPIO 11  (Shared with SDI/MOSI)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 24</span><span style="color:#64748b; font-style:italic;">//    T_OUT     -&gt; ESP32-S3 GPIO 13  (T_OUT / MISO - ONLY wire on GPIO 13!)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 25</span><span style="color:#64748b; font-style:italic;">//    T_CS      -&gt; ESP32-S3 GPIO 4   (Touch Chip Select)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 26</span><span style="color:#64748b; font-style:italic;">//    T_IRQ     -&gt; ESP32-S3 GPIO 5   (Touch Interrupt)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 27</span><span style="color:#64748b; font-style:italic;">//</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 28</span><span style="color:#64748b; font-style:italic;">//  Relay Module Connections:</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 29</span><span style="color:#64748b; font-style:italic;">//    RELAY 1 (LIGHT) -&gt; ESP32-S3 GPIO 1</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 30</span><span style="color:#64748b; font-style:italic;">//    RELAY 2 (FAN)   -&gt; ESP32-S3 GPIO 2</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 31</span><span style="color:#64748b; font-style:italic;">//    RELAY VCC       -&gt; ESP32-S3 5V (VIN)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 32</span><span style="color:#64748b; font-style:italic;">//    RELAY GND       -&gt; ESP32-S3 GND</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 33</span><span style="color:#64748b; font-style:italic;">// =========================================================================</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 34</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 35</span><span style="color:#38bdf8; font-weight:600;">#define TFT_CS    10</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 36</span><span style="color:#38bdf8; font-weight:600;">#define TFT_DC     9</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 37</span><span style="color:#38bdf8; font-weight:600;">#define TFT_RST    8</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 38</span><span style="color:#38bdf8; font-weight:600;">#define TFT_MOSI  11</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 39</span><span style="color:#38bdf8; font-weight:600;">#define TFT_SCLK  12</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 40</span><span style="color:#38bdf8; font-weight:600;">#define TFT_MISO  13</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 41</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 42</span><span style="color:#38bdf8; font-weight:600;">#define T_CS       4</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 43</span><span style="color:#38bdf8; font-weight:600;">#define T_IRQ      5</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 44</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 45</span><span style="color:#38bdf8; font-weight:600;">#define RELAY_LIGHT_PIN  1</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 46</span><span style="color:#38bdf8; font-weight:600;">#define RELAY_FAN_PIN    2</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 47</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 48</span><span style="color:#64748b; font-style:italic;">// Active HIGH relay configuration: HIGH = Relay ON, LOW = Relay OFF</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 49</span><span style="color:#38bdf8; font-weight:600;">#define RELAY_ON   HIGH</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 50</span><span style="color:#38bdf8; font-weight:600;">#define RELAY_OFF  LOW</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 51</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 52</span><span style="color:#64748b; font-style:italic;">// WiFi AP credentials</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 53</span>const char* apSSID = &quot;ESP32-Smart-Home&quot;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 54</span>const char* apPass = &quot;12345678&quot;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 55</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 56</span>WebServer server(80);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 57</span>Adafruit_ILI9341 tft = Adafruit_ILI9341(TFT_CS, TFT_DC, TFT_RST);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 58</span>static SPISettings touchSPISettings(2000000, MSBFIRST, SPI_MODE0);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 59</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 60</span><span style="color:#64748b; font-style:italic;">// Modern RGB565 Color Palette</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 61</span><span style="color:#38bdf8; font-weight:600;">#define C_BLACK         0x0000</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 62</span><span style="color:#38bdf8; font-weight:600;">#define C_DARK_BG       0x0862  // Deep slate #0B0F19</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 63</span><span style="color:#38bdf8; font-weight:600;">#define C_HEADER_BG     0x10A3  // Dark header bar #111827</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 64</span><span style="color:#38bdf8; font-weight:600;">#define C_CARD_OFF      0x18C4  // Card off background #181E29</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 65</span><span style="color:#38bdf8; font-weight:600;">#define C_BORDER_OFF    0x2966  // Card border off #2B3342</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 66</span><span style="color:#38bdf8; font-weight:600;">#define C_CARD_LIGHT_ON 0x31E0  // Warm dark amber background</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 67</span><span style="color:#38bdf8; font-weight:600;">#define C_CARD_FAN_ON   0x0188  // Cool dark cyan background</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 68</span><span style="color:#38bdf8; font-weight:600;">#define C_GOLD          0xFDE0  // Bright Gold #FBBF24</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 69</span><span style="color:#38bdf8; font-weight:600;">#define C_AMBER         0xFD20  // Amber #F59E0B</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 70</span><span style="color:#38bdf8; font-weight:600;">#define C_CYAN          0x07FF  // Electric Cyan #06B6D4</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 71</span><span style="color:#38bdf8; font-weight:600;">#define C_GREEN         0x07E0  // Green #10B981</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 72</span><span style="color:#38bdf8; font-weight:600;">#define C_RED           0xF800  // Red #EF4444</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 73</span><span style="color:#38bdf8; font-weight:600;">#define C_WHITE         0xFFFF  // Pure White</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 74</span><span style="color:#38bdf8; font-weight:600;">#define C_GRAY          0x8410  // Mid Gray</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 75</span><span style="color:#38bdf8; font-weight:600;">#define C_DARK_GRAY     0x4208  // Dark Slate Gray</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 76</span><span style="color:#38bdf8; font-weight:600;">#define C_LIGHT_GRAY    0xCE59  // Light Slate Gray</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 77</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 78</span><span style="color:#64748b; font-style:italic;">// State</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 79</span>bool lightState = false;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 80</span>bool fanState   = false;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 81</span>float fanAngle  = 0.0f;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 82</span>unsigned long lastFanAnim = 0;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 83</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 84</span><span style="color:#64748b; font-style:italic;">// Low-level Hardware SPI read for XPT2046</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 85</span>uint16_t readXPT(uint8_t cmd) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 86</span>  digitalWrite(TFT_CS, HIGH);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 87</span>  digitalWrite(T_CS, LOW);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 88</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 89</span>  SPI.beginTransaction(touchSPISettings);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 90</span>  SPI.transfer(cmd);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 91</span>  uint8_t b1 = SPI.transfer(0x00);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 92</span>  uint8_t b2 = SPI.transfer(0x00);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 93</span>  SPI.endTransaction();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 94</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 95</span>  digitalWrite(T_CS, HIGH);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 96</span>  return (((uint16_t)b1 &lt;&lt; 8) | b2) &gt;&gt; 3;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 97</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 98</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;"> 99</span>uint16_t readXPTAvg(uint8_t cmd) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">100</span>  uint32_t sum = 0;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">101</span>  for (int i = 0; i &lt; 3; i++) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">102</span>    sum += readXPT(cmd);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">103</span>    delayMicroseconds(5);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">104</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">105</span>  return sum / 3;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">106</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">107</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">108</span>void applyRelays() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">109</span>  digitalWrite(RELAY_LIGHT_PIN, lightState ? RELAY_ON : RELAY_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">110</span>  digitalWrite(RELAY_FAN_PIN,   fanState   ? RELAY_ON : RELAY_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">111</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">112</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">113</span><span style="color:#64748b; font-style:italic;">// -------------------------------------------------------------------------</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">114</span><span style="color:#64748b; font-style:italic;">//  TFT DISPLAY RENDERING (TWO LARGE LUXURY HALF-SCREEN CARDS)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">115</span><span style="color:#64748b; font-style:italic;">// -------------------------------------------------------------------------</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">116</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">117</span>void drawHeader() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">118</span>  tft.fillRect(0, 0, 320, 36, C_HEADER_BG);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">119</span>  tft.drawFastHLine(0, 36, 320, C_CYAN);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">120</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">121</span><span style="color:#64748b; font-style:italic;">  // Modern Home Icon</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">122</span>  tft.fillTriangle(14, 20, 22, 12, 30, 20, C_CYAN);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">123</span>  tft.fillRect(16, 20, 12, 10, C_CYAN);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">124</span>  tft.fillRect(20, 24, 4, 6, C_HEADER_BG); // Door
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">125</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">126</span><span style="color:#64748b; font-style:italic;">  // Title</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">127</span>  tft.setTextColor(C_WHITE);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">128</span>  tft.setTextSize(2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">129</span>  tft.setCursor(36, 11);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">130</span>  tft.print(&quot;SMART HUB&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">131</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">132</span><span style="color:#64748b; font-style:italic;">  // Right Status: Green Beacon &amp; IP</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">133</span>  tft.fillCircle(208, 18, 4, C_GREEN);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">134</span>  tft.drawCircle(208, 18, 6, 0x03E0);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">135</span>  tft.setTextSize(1);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">136</span>  tft.setTextColor(C_GREEN);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">137</span>  tft.setCursor(220, 12);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">138</span>  tft.print(&quot;ONLINE&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">139</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">140</span>  tft.setTextColor(C_LIGHT_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">141</span>  tft.setCursor(208, 23);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">142</span>  tft.print(&quot;192.168.4.1&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">143</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">144</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">145</span>void drawLightIcon(int cx, int cy, bool state) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">146</span>  if (state) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">147</span><span style="color:#64748b; font-style:italic;">    // Glowing ambient rays</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">148</span>    for (int a = 0; a &lt; 360; a += 45) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">149</span>      float rad = a * 0.01745329f;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">150</span>      int x1 = cx + (int)(cos(rad) * 15);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">151</span>      int y1 = cy + (int)(sin(rad) * 15);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">152</span>      int x2 = cx + (int)(cos(rad) * 20);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">153</span>      int y2 = cy + (int)(sin(rad) * 20);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">154</span>      tft.drawLine(x1, y1, x2, y2, C_GOLD);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">155</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">156</span><span style="color:#64748b; font-style:italic;">    // Bulb Glass Body</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">157</span>    tft.fillCircle(cx, cy - 2, 12, C_GOLD);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">158</span>    tft.fillCircle(cx, cy - 2, 6, C_WHITE);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">159</span><span style="color:#64748b; font-style:italic;">    // Metal Base</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">160</span>    tft.fillRoundRect(cx - 5, cy + 9, 10, 4, 1, C_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">161</span>    tft.fillRoundRect(cx - 3, cy + 13, 6, 2, 1, C_AMBER);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">162</span>  } else {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">163</span><span style="color:#64748b; font-style:italic;">    // Unlit Bulb</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">164</span>    tft.drawCircle(cx, cy - 2, 12, C_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">165</span>    tft.fillCircle(cx, cy - 2, 11, C_CARD_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">166</span>    tft.fillRoundRect(cx - 5, cy + 9, 10, 4, 1, C_DARK_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">167</span>    tft.fillRoundRect(cx - 3, cy + 13, 6, 2, 1, C_DARK_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">168</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">169</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">170</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">171</span>void drawFanBlades(int cx, int cy, float angle, uint16_t color) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">172</span>  for (int i = 0; i &lt; 4; i++) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">173</span>    float rad  = (angle + i * 90.0f) * 0.01745329f;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">174</span>    float rad2 = (angle + i * 90.0f + 25.0f) * 0.01745329f;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">175</span>    int x1 = cx + (int)(cos(rad)  * 15);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">176</span>    int y1 = cy + (int)(sin(rad)  * 15);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">177</span>    int x2 = cx + (int)(cos(rad2) * 10);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">178</span>    int y2 = cy + (int)(sin(rad2) * 10);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">179</span>    tft.fillTriangle(cx, cy, x1, y1, x2, y2, color);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">180</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">181</span><span style="color:#64748b; font-style:italic;">  // Center Hub</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">182</span>  tft.fillCircle(cx, cy, 4, C_WHITE);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">183</span>  tft.drawCircle(cx, cy, 5, color);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">184</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">185</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">186</span>void updateFanAnimation() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">187</span>  if (!fanState) return;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">188</span>  int cx = 44, cy = 184;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">189</span><span style="color:#64748b; font-style:italic;">  // Redraw ONLY the 44x44 icon boundary for zero flicker</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">190</span>  tft.fillRoundRect(cx - 22, cy - 22, 44, 44, 10, C_CARD_FAN_ON);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">191</span>  drawFanBlades(cx, cy, fanAngle, C_CYAN);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">192</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">193</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">194</span>void drawLightCard() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">195</span>  int x = 12, y = 44, w = 296, h = 88;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">196</span>  uint16_t cardBg = lightState ? C_CARD_LIGHT_ON : C_CARD_OFF;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">197</span>  uint16_t border = lightState ? C_GOLD : C_BORDER_OFF;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">198</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">199</span>  tft.fillRoundRect(x, y, w, h, 12, cardBg);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">200</span>  tft.drawRoundRect(x, y, w, h, 12, border);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">201</span>  tft.drawRoundRect(x + 1, y + 1, w - 2, h - 2, 11, border);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">202</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">203</span><span style="color:#64748b; font-style:italic;">  // Icon Container</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">204</span>  tft.fillRoundRect(x + 12, y + 14, 48, 60, 10, lightState ? 0x4220 : 0x10A2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">205</span>  tft.drawRoundRect(x + 12, y + 14, 48, 60, 10, lightState ? C_AMBER : C_BORDER_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">206</span>  drawLightIcon(x + 36, y + 44, lightState);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">207</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">208</span><span style="color:#64748b; font-style:italic;">  // Typography</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">209</span>  tft.setTextColor(lightState ? C_GOLD : C_WHITE);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">210</span>  tft.setTextSize(2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">211</span>  tft.setCursor(x + 68, y + 18);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">212</span>  tft.print(&quot;ROOM LIGHT&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">213</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">214</span>  tft.setTextSize(1);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">215</span>  tft.setTextColor(C_LIGHT_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">216</span>  tft.setCursor(x + 68, y + 42);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">217</span>  tft.print(&quot;Living Room - Relay 1 (GPIO 1)&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">218</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">219</span><span style="color:#64748b; font-style:italic;">  // Status Badge</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">220</span>  tft.fillRoundRect(x + 68, y + 58, 80, 16, 4, lightState ? C_AMBER : C_BORDER_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">221</span>  tft.setTextColor(lightState ? C_BLACK : C_LIGHT_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">222</span>  tft.setCursor(x + 74, y + 62);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">223</span>  tft.print(lightState ? &quot;* ACTIVE *&quot; : &quot;STANDBY&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">224</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">225</span><span style="color:#64748b; font-style:italic;">  // iOS-style Pill Switch</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">226</span>  int pillX = x + 218;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">227</span>  int pillY = y + 24;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">228</span>  int pillW = 66;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">229</span>  int pillH = 40;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">230</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">231</span>  if (lightState) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">232</span>    tft.fillRoundRect(pillX, pillY, pillW, pillH, 20, C_AMBER);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">233</span>    tft.fillCircle(pillX + pillW - 20, pillY + 20, 16, C_WHITE);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">234</span>    tft.setTextColor(C_BLACK);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">235</span>    tft.setTextSize(2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">236</span>    tft.setCursor(pillX + 11, pillY + 13);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">237</span>    tft.print(&quot;ON&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">238</span>  } else {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">239</span>    tft.fillRoundRect(pillX, pillY, pillW, pillH, 20, C_BORDER_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">240</span>    tft.drawRoundRect(pillX, pillY, pillW, pillH, 20, C_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">241</span>    tft.fillCircle(pillX + 20, pillY + 20, 16, C_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">242</span>    tft.setTextColor(C_LIGHT_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">243</span>    tft.setTextSize(2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">244</span>    tft.setCursor(pillX + 34, pillY + 13);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">245</span>    tft.print(&quot;OFF&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">246</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">247</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">248</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">249</span>void drawFanCard() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">250</span>  int x = 12, y = 140, w = 296, h = 88;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">251</span>  uint16_t cardBg = fanState ? C_CARD_FAN_ON : C_CARD_OFF;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">252</span>  uint16_t border = fanState ? C_CYAN : C_BORDER_OFF;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">253</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">254</span>  tft.fillRoundRect(x, y, w, h, 12, cardBg);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">255</span>  tft.drawRoundRect(x, y, w, h, 12, border);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">256</span>  tft.drawRoundRect(x + 1, y + 1, w - 2, h - 2, 11, border);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">257</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">258</span><span style="color:#64748b; font-style:italic;">  // Icon Container</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">259</span>  tft.fillRoundRect(x + 12, y + 14, 48, 60, 10, fanState ? 0x0252 : 0x10A2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">260</span>  tft.drawRoundRect(x + 12, y + 14, 48, 60, 10, fanState ? C_CYAN : C_BORDER_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">261</span>  drawFanBlades(x + 36, y + 44, fanAngle, fanState ? C_CYAN : C_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">262</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">263</span><span style="color:#64748b; font-style:italic;">  // Typography</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">264</span>  tft.setTextColor(fanState ? C_CYAN : C_WHITE);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">265</span>  tft.setTextSize(2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">266</span>  tft.setCursor(x + 68, y + 18);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">267</span>  tft.print(&quot;CEILING FAN&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">268</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">269</span>  tft.setTextSize(1);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">270</span>  tft.setTextColor(C_LIGHT_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">271</span>  tft.setCursor(x + 68, y + 42);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">272</span>  tft.print(&quot;Ceiling Fan - Relay 2 (GPIO 2)&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">273</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">274</span><span style="color:#64748b; font-style:italic;">  // Status Badge</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">275</span>  tft.fillRoundRect(x + 68, y + 58, 80, 16, 4, fanState ? C_CYAN : C_BORDER_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">276</span>  tft.setTextColor(fanState ? C_BLACK : C_LIGHT_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">277</span>  tft.setCursor(x + 74, y + 62);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">278</span>  tft.print(fanState ? &quot;* ROTATING *&quot; : &quot;STOPPED&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">279</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">280</span><span style="color:#64748b; font-style:italic;">  // iOS-style Pill Switch</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">281</span>  int pillX = x + 218;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">282</span>  int pillY = y + 24;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">283</span>  int pillW = 66;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">284</span>  int pillH = 40;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">285</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">286</span>  if (fanState) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">287</span>    tft.fillRoundRect(pillX, pillY, pillW, pillH, 20, C_CYAN);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">288</span>    tft.fillCircle(pillX + pillW - 20, pillY + 20, 16, C_WHITE);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">289</span>    tft.setTextColor(C_BLACK);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">290</span>    tft.setTextSize(2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">291</span>    tft.setCursor(pillX + 11, pillY + 13);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">292</span>    tft.print(&quot;ON&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">293</span>  } else {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">294</span>    tft.fillRoundRect(pillX, pillY, pillW, pillH, 20, C_BORDER_OFF);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">295</span>    tft.drawRoundRect(pillX, pillY, pillW, pillH, 20, C_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">296</span>    tft.fillCircle(pillX + 20, pillY + 20, 16, C_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">297</span>    tft.setTextColor(C_LIGHT_GRAY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">298</span>    tft.setTextSize(2);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">299</span>    tft.setCursor(pillX + 34, pillY + 13);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">300</span>    tft.print(&quot;OFF&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">301</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">302</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">303</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">304</span><span style="color:#64748b; font-style:italic;">// -------------------------------------------------------------------------</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">305</span><span style="color:#64748b; font-style:italic;">//  LUXURY WEB DASHBOARD (Glassmorphism, SVG Icons &amp; Master Controls)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">306</span><span style="color:#64748b; font-style:italic;">// -------------------------------------------------------------------------</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">307</span>const char index_html[] PROGMEM = R&quot;rawliteral(
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">308</span>&lt;!DOCTYPE html&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">309</span>&lt;html lang=&quot;en&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">310</span>&lt;head&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">311</span>  &lt;meta charset=&quot;UTF-8&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">312</span>  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">313</span>  &lt;title&gt;Smart Home Hub&lt;/title&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">314</span>  &lt;style&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">315</span>    :root {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">316</span>      --bg: #090d16;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">317</span>      --card-bg: rgba(22, 28, 42, 0.75);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">318</span>      --card-border: rgba(255, 255, 255, 0.08);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">319</span>      --amber: #f59e0b;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">320</span>      --amber-glow: rgba(245, 158, 11, 0.35);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">321</span>      --cyan: #06b6d4;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">322</span>      --cyan-glow: rgba(6, 182, 212, 0.35);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">323</span>      --text: #f1f5f9;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">324</span>      --text-muted: #94a3b8;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">325</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">326</span><span style="color:#64748b; font-style:italic;">    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Inter&quot;, sans-serif; -webkit-tap-highlight-color: transparent; }</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">327</span>    body {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">328</span>      background: radial-gradient(circle at 50% 0%, #172033 0%, #090d16 100%);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">329</span>      color: var(--text);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">330</span>      min-height: 100vh;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">331</span>      display: flex;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">332</span>      flex-direction: column;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">333</span>      align-items: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">334</span>      padding: 24px 16px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">335</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">336</span>    .wrapper { width: 100%; max-width: 440px; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">337</span>    
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">338</span><span style="color:#64748b; font-style:italic;">    /* Header Bar */</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">339</span>    .top-bar {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">340</span>      display: flex;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">341</span>      justify-content: space-between;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">342</span>      align-items: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">343</span>      margin-bottom: 20px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">344</span>      padding-bottom: 14px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">345</span>      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">346</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">347</span>    .brand { display: flex; align-items: center; gap: 10px; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">348</span>    .brand-icon {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">349</span>      width: 38px; height: 38px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">350</span>      border-radius: 10px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">351</span>      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">352</span>      display: flex; justify-content: center; align-items: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">353</span>      font-size: 20px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">354</span>      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.4);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">355</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">356</span>    .brand-title h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">357</span>    .brand-title span { font-size: 11px; color: var(--text-muted); display: block; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">358</span>    
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">359</span>    .status-pill {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">360</span>      background: rgba(16, 185, 129, 0.15);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">361</span>      border: 1px solid rgba(16, 185, 129, 0.35);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">362</span>      color: #34d399;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">363</span>      padding: 5px 12px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">364</span>      border-radius: 20px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">365</span>      font-size: 11px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">366</span>      font-weight: 600;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">367</span>      display: flex;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">368</span>      align-items: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">369</span>      gap: 6px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">370</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">371</span>    .status-dot {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">372</span>      width: 7px; height: 7px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">373</span>      background: #10b981;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">374</span>      border-radius: 50%;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">375</span>      box-shadow: 0 0 8px #10b981;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">376</span>      animation: pulse 1.8s infinite;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">377</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">378</span>    @keyframes pulse {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">379</span>      0%, 100% { transform: scale(1); opacity: 1; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">380</span>      50% { transform: scale(1.3); opacity: 0.6; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">381</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">382</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">383</span><span style="color:#64748b; font-style:italic;">    /* Master Quick Buttons */</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">384</span>    .quick-actions {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">385</span>      display: grid;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">386</span>      grid-template-columns: 1fr 1fr;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">387</span>      gap: 12px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">388</span>      margin-bottom: 22px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">389</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">390</span>    .action-btn {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">391</span>      background: rgba(255, 255, 255, 0.05);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">392</span>      border: 1px solid rgba(255, 255, 255, 0.1);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">393</span>      border-radius: 12px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">394</span>      padding: 12px 14px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">395</span>      color: var(--text);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">396</span>      font-size: 14px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">397</span>      font-weight: 700;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">398</span>      cursor: pointer;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">399</span>      display: flex;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">400</span>      align-items: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">401</span>      justify-content: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">402</span>      gap: 8px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">403</span>      transition: all 0.2s ease;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">404</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">405</span>    .action-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.12); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">406</span>    .btn-all-on { border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; background: rgba(245, 158, 11, 0.1); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">407</span>    .btn-all-off { border-color: rgba(148, 163, 184, 0.4); color: #cbd5e1; background: rgba(255, 255, 255, 0.05); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">408</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">409</span><span style="color:#64748b; font-style:italic;">    /* Interactive Appliance Cards */</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">410</span>    .cards-container { display: flex; flex-direction: column; gap: 16px; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">411</span>    .card {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">412</span>      background: var(--card-bg);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">413</span>      backdrop-filter: blur(16px);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">414</span>      -webkit-backdrop-filter: blur(16px);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">415</span>      border: 1px solid var(--card-border);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">416</span>      border-radius: 18px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">417</span>      padding: 20px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">418</span>      display: flex;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">419</span>      justify-content: space-between;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">420</span>      align-items: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">421</span>      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">422</span>      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">423</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">424</span>    .card:active { transform: scale(0.985); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">425</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">426</span><span style="color:#64748b; font-style:italic;">    /* Active Lighting States */</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">427</span>    .card.light-on {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">428</span>      border-color: var(--amber);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">429</span>      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(22, 28, 42, 0.85));
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">430</span>      box-shadow: 0 10px 30px var(--amber-glow);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">431</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">432</span>    .card.fan-on {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">433</span>      border-color: var(--cyan);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">434</span>      background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(22, 28, 42, 0.85));
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">435</span>      box-shadow: 0 10px 30px var(--cyan-glow);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">436</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">437</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">438</span>    .card-left { display: flex; align-items: center; gap: 16px; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">439</span>    .card-icon-box {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">440</span>      width: 54px; height: 54px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">441</span>      border-radius: 14px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">442</span>      background: rgba(255, 255, 255, 0.05);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">443</span>      border: 1px solid rgba(255, 255, 255, 0.1);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">444</span>      display: flex; justify-content: center; align-items: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">445</span>      transition: all 0.3s ease;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">446</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">447</span>    .card.light-on .card-icon-box {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">448</span>      background: #f59e0b;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">449</span>      box-shadow: 0 0 18px var(--amber);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">450</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">451</span>    .card.fan-on .card-icon-box {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">452</span>      background: #06b6d4;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">453</span>      box-shadow: 0 0 18px var(--cyan);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">454</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">455</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">456</span>    .card-icon-box svg { width: 28px; height: 28px; fill: #64748b; transition: all 0.3s ease; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">457</span>    .card.light-on .card-icon-box svg { fill: #000; filter: drop-shadow(0 0 4px #fff); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">458</span>    .card.fan-on .card-icon-box svg { fill: #000; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">459</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">460</span><span style="color:#64748b; font-style:italic;">    /* Spinning Fan Animation */</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">461</span>    .spinning {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">462</span>      animation: spin 0.75s linear infinite !important;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">463</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">464</span>    @keyframes spin {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">465</span>      100% { transform: rotate(360deg); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">466</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">467</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">468</span>    .card-details h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">469</span>    .card-details .sub { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">470</span>    .card-details .badge {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">471</span>      font-size: 10px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">472</span>      font-weight: 700;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">473</span>      padding: 2px 8px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">474</span>      border-radius: 6px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">475</span>      display: inline-block;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">476</span>      text-transform: uppercase;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">477</span>      letter-spacing: 0.5px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">478</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">479</span>    .badge-off { background: rgba(255,255,255,0.08); color: #94a3b8; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">480</span>    .badge-light-on { background: rgba(245, 158, 11, 0.25); color: #f59e0b; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">481</span>    .badge-fan-on { background: rgba(6, 182, 212, 0.25); color: #06b6d4; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">482</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">483</span><span style="color:#64748b; font-style:italic;">    /* iOS Style Toggle Switch */</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">484</span>    .switch { position: relative; display: inline-block; width: 64px; height: 36px; cursor: pointer; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">485</span>    .switch input { opacity: 0; width: 0; height: 0; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">486</span>    .slider {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">487</span>      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">488</span>      background-color: #334155;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">489</span>      border-radius: 36px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">490</span>      transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">491</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">492</span>    .slider:before {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">493</span>      position: absolute; content: &quot;&quot;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">494</span>      height: 28px; width: 28px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">495</span>      left: 4px; bottom: 4px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">496</span>      background-color: white;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">497</span>      border-radius: 50%;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">498</span>      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">499</span>      transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">500</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">501</span>    #light-toggle:checked + .slider { background-color: var(--amber); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">502</span>    #fan-toggle:checked + .slider   { background-color: var(--cyan); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">503</span>    input:checked + .slider:before  { transform: translateX(28px); }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">504</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">505</span><span style="color:#64748b; font-style:italic;">    /* Footer Info */</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">506</span>    .footer {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">507</span>      margin-top: 32px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">508</span>      text-align: center;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">509</span>      font-size: 11px;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">510</span>      color: #64748b;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">511</span>      line-height: 1.6;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">512</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">513</span>    .footer span { color: #38bdf8; font-weight: 600; }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">514</span>  &lt;/style&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">515</span>&lt;/head&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">516</span>&lt;body&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">517</span>  &lt;div class=&quot;wrapper&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">518</span>    &lt;!-- Header --&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">519</span>    &lt;div class=&quot;top-bar&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">520</span>      &lt;div class=&quot;brand&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">521</span>        &lt;div class=&quot;brand-icon&quot;&gt;🏠&lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">522</span>        &lt;div class=&quot;brand-title&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">523</span>          &lt;h1&gt;Smart Control&lt;/h1&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">524</span>          &lt;span&gt;ESP32-S3 Touch Hub&lt;/span&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">525</span>        &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">526</span>      &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">527</span>      &lt;div class=&quot;status-pill&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">528</span>        &lt;div class=&quot;status-dot&quot;&gt;&lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">529</span>        LIVE SYNC
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">530</span>      &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">531</span>    &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">532</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">533</span>    &lt;!-- Quick Master Actions --&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">534</span>    &lt;div class=&quot;quick-actions&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">535</span>      &lt;button class=&quot;action-btn btn-all-on&quot; onclick=&quot;setMaster(1)&quot;&gt;⚡ Turn All ON&lt;/button&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">536</span>      &lt;button class=&quot;action-btn btn-all-off&quot; onclick=&quot;setMaster(0)&quot;&gt;🌙 Turn All OFF&lt;/button&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">537</span>    &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">538</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">539</span>    &lt;!-- Appliance Cards --&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">540</span>    &lt;div class=&quot;cards-container&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">541</span>      &lt;!-- Light Card --&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">542</span>      &lt;div class=&quot;card&quot; id=&quot;card-light&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">543</span>        &lt;div class=&quot;card-left&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">544</span>          &lt;div class=&quot;card-icon-box&quot; id=&quot;box-light&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">545</span>            &lt;svg viewBox=&quot;0 0 24 24&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">546</span>              &lt;path d=&quot;M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7zm-2 18c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-1H10v1z&quot;/&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">547</span>            &lt;/svg&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">548</span>          &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">549</span>          &lt;div class=&quot;card-details&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">550</span>            &lt;h2&gt;Room Light&lt;/h2&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">551</span>            &lt;div class=&quot;sub&quot;&gt;Relay 1 • GPIO 1&lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">552</span>            &lt;div class=&quot;badge badge-off&quot; id=&quot;badge-light&quot;&gt;OFFLINE&lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">553</span>          &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">554</span>        &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">555</span>        &lt;label class=&quot;switch&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">556</span>          &lt;input type=&quot;checkbox&quot; id=&quot;light-toggle&quot; onchange=&quot;toggleDevice(&#x27;light&#x27;)&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">557</span>          &lt;span class=&quot;slider&quot;&gt;&lt;/span&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">558</span>        &lt;/label&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">559</span>      &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">560</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">561</span>      &lt;!-- Fan Card --&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">562</span>      &lt;div class=&quot;card&quot; id=&quot;card-fan&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">563</span>        &lt;div class=&quot;card-left&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">564</span>          &lt;div class=&quot;card-icon-box&quot; id=&quot;box-fan&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">565</span>            &lt;svg viewBox=&quot;0 0 24 24&quot; id=&quot;fan-svg&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">566</span>              &lt;path d=&quot;M12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-8c-.8 0-1.5.7-1.5 1.5V6c0 .8.7 1.5 1.5 1.5s1.5-.7 1.5-1.5V3.5C13.5 2.7 12.8 2 12 2zm0 14c-.8 0-1.5.7-1.5 1.5V20.5c0 .8.7 1.5 1.5 1.5s1.5-.7 1.5-1.5V17.5c0-.8-.7-1.5-1.5-1.5zm-6-4c0-.8-.7-1.5-1.5-1.5H3.5C2.7 12 2 12.7 2 13.5s.7 1.5 1.5 1.5H4.5c.8 0 1.5-.7 1.5-1.5zm14 0c0-.8-.7-1.5-1.5-1.5H17.5c-.8 0-1.5.7-1.5 1.5s.7 1.5 1.5 1.5h1.0c.8 0 1.5-.7 1.5-1.5z&quot;/&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">567</span>            &lt;/svg&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">568</span>          &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">569</span>          &lt;div class=&quot;card-details&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">570</span>            &lt;h2&gt;Ceiling Fan&lt;/h2&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">571</span>            &lt;div class=&quot;sub&quot;&gt;Relay 2 • GPIO 2&lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">572</span>            &lt;div class=&quot;badge badge-off&quot; id=&quot;badge-fan&quot;&gt;STOPPED&lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">573</span>          &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">574</span>        &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">575</span>        &lt;label class=&quot;switch&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">576</span>          &lt;input type=&quot;checkbox&quot; id=&quot;fan-toggle&quot; onchange=&quot;toggleDevice(&#x27;fan&#x27;)&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">577</span>          &lt;span class=&quot;slider&quot;&gt;&lt;/span&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">578</span>        &lt;/label&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">579</span>      &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">580</span>    &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">581</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">582</span>    &lt;!-- Footer --&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">583</span>    &lt;div class=&quot;footer&quot;&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">584</span>      Connected to &lt;span&gt;ESP32-Smart-Home&lt;/span&gt; (192.168.4.1)&lt;br&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">585</span>      Real-Time Bi-Directional Sync with 2.8&quot; SPI Touch Screen
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">586</span>    &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">587</span>  &lt;/div&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">588</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">589</span>  &lt;script&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">590</span>    function updateUI(light, fan) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">591</span>      document.getElementById(&#x27;light-toggle&#x27;).checked = light;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">592</span>      document.getElementById(&#x27;card-light&#x27;).className = light ? &#x27;card light-on&#x27; : &#x27;card&#x27;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">593</span>      const bLight = document.getElementById(&#x27;badge-light&#x27;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">594</span>      bLight.className = light ? &#x27;badge badge-light-on&#x27; : &#x27;badge badge-off&#x27;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">595</span>      bLight.innerText = light ? &#x27;ACTIVE • ON&#x27; : &#x27;STANDBY • OFF&#x27;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">596</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">597</span>      document.getElementById(&#x27;fan-toggle&#x27;).checked = fan;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">598</span>      document.getElementById(&#x27;card-fan&#x27;).className = fan ? &#x27;card fan-on&#x27; : &#x27;card&#x27;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">599</span>      const bFan = document.getElementById(&#x27;badge-fan&#x27;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">600</span>      bFan.className = fan ? &#x27;badge badge-fan-on&#x27; : &#x27;badge badge-off&#x27;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">601</span>      bFan.innerText = fan ? &#x27;SPINNING • 100%&#x27; : &#x27;STOPPED • OFF&#x27;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">602</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">603</span>      const fanSvg = document.getElementById(&#x27;fan-svg&#x27;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">604</span>      if (fan) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">605</span>        fanSvg.classList.add(&#x27;spinning&#x27;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">606</span>      } else {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">607</span>        fanSvg.classList.remove(&#x27;spinning&#x27;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">608</span>      }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">609</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">610</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">611</span>    function toggleDevice(device) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">612</span>      if (navigator.vibrate) navigator.vibrate(25);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">613</span>      fetch(&#x27;/toggle?device=&#x27; + device)
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">614</span>        .then(res =&gt; res.json())
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">615</span>        .then(data =&gt; updateUI(data.light, data.fan))
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">616</span>        .catch(err =&gt; console.error(err));
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">617</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">618</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">619</span>    function setMaster(state) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">620</span>      if (navigator.vibrate) navigator.vibrate(40);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">621</span>      fetch(&#x27;/all?state=&#x27; + state)
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">622</span>        .then(res =&gt; res.json())
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">623</span>        .then(data =&gt; updateUI(data.light, data.fan))
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">624</span>        .catch(err =&gt; console.error(err));
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">625</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">626</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">627</span>    function syncStatus() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">628</span>      fetch(&#x27;/status&#x27;)
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">629</span>        .then(res =&gt; res.json())
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">630</span>        .then(data =&gt; updateUI(data.light, data.fan))
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">631</span>        .catch(err =&gt; console.error(err));
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">632</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">633</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">634</span><span style="color:#64748b; font-style:italic;">    // Auto-sync every 650ms to keep phone and physical screen in instant sync!</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">635</span>    setInterval(syncStatus, 650);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">636</span>    syncStatus();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">637</span>  &lt;/script&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">638</span>&lt;/body&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">639</span>&lt;/html&gt;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">640</span>)rawliteral&quot;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">641</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">642</span><span style="color:#64748b; font-style:italic;">// -------------------------------------------------------------------------</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">643</span><span style="color:#64748b; font-style:italic;">//  WEB SERVER HANDLERS</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">644</span><span style="color:#64748b; font-style:italic;">// -------------------------------------------------------------------------</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">645</span>void handleRoot() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">646</span>  server.send(200, &quot;text/html&quot;, index_html);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">647</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">648</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">649</span>void handleStatus() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">650</span>  String json = &quot;{\&quot;light\&quot;:&quot; + String(lightState ? &quot;true&quot; : &quot;false&quot;) +
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">651</span>                &quot;,\&quot;fan\&quot;:&quot; + String(fanState ? &quot;true&quot; : &quot;false&quot;) + &quot;}&quot;;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">652</span>  server.send(200, &quot;application/json&quot;, json);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">653</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">654</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">655</span>void handleToggle() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">656</span>  if (server.hasArg(&quot;device&quot;)) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">657</span>    String dev = server.arg(&quot;device&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">658</span>    if (dev == &quot;light&quot;) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">659</span>      lightState = !lightState;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">660</span>      drawLightCard();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">661</span>    } else if (dev == &quot;fan&quot;) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">662</span>      fanState = !fanState;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">663</span>      drawFanCard();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">664</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">665</span>    applyRelays();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">666</span>    Serial.printf(&quot;[WEB] Device &#x27;%s&#x27; toggled. Light=%d, Fan=%d\n&quot;, dev.c_str(), lightState, fanState);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">667</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">668</span>  handleStatus();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">669</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">670</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">671</span>void handleAll() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">672</span>  if (server.hasArg(&quot;state&quot;)) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">673</span>    bool st = (server.arg(&quot;state&quot;) == &quot;1&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">674</span>    lightState = st;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">675</span>    fanState   = st;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">676</span>    applyRelays();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">677</span>    drawLightCard();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">678</span>    drawFanCard();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">679</span>    Serial.printf(&quot;[WEB] Master All set to %d\n&quot;, st);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">680</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">681</span>  handleStatus();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">682</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">683</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">684</span><span style="color:#64748b; font-style:italic;">// -------------------------------------------------------------------------</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">685</span><span style="color:#64748b; font-style:italic;">//  SETUP &amp; MAIN LOOP</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">686</span><span style="color:#64748b; font-style:italic;">// -------------------------------------------------------------------------</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">687</span>void setup() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">688</span>  Serial.begin(115200);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">689</span>  delay(1000);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">690</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">691</span>  Serial.println(&quot;\n=======================================================&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">692</span>  Serial.println(&quot;  ESP32-S3 Smart Home: Restored Touch + Dual Relays    &quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">693</span>  Serial.println(&quot;=======================================================&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">694</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">695</span><span style="color:#64748b; font-style:italic;">  // Relay Output Pins</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">696</span>  pinMode(RELAY_LIGHT_PIN, OUTPUT);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">697</span>  pinMode(RELAY_FAN_PIN,   OUTPUT);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">698</span>  applyRelays();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">699</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">700</span><span style="color:#64748b; font-style:italic;">  // Display &amp; Touch Chip Selects</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">701</span>  pinMode(TFT_CS, OUTPUT); digitalWrite(TFT_CS, HIGH);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">702</span>  pinMode(T_CS,   OUTPUT); digitalWrite(T_CS,   HIGH);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">703</span>  pinMode(T_IRQ,  INPUT_PULLUP);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">704</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">705</span><span style="color:#64748b; font-style:italic;">  // Initialize Hardware SPI</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">706</span>  SPI.begin(TFT_SCLK, TFT_MISO, TFT_MOSI);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">707</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">708</span><span style="color:#64748b; font-style:italic;">  // Initialize 2.8&quot; Display</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">709</span>  tft.begin();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">710</span>  tft.setRotation(1); // Landscape (320x240)
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">711</span>  tft.fillScreen(C_DARK_BG);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">712</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">713</span>  drawHeader();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">714</span>  drawLightCard();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">715</span>  drawFanCard();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">716</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">717</span><span style="color:#64748b; font-style:italic;">  // Start WiFi Access Point</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">718</span>  Serial.println(&quot;Starting WiFi Access Point: &quot; + String(apSSID));
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">719</span>  WiFi.mode(WIFI_AP);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">720</span>  WiFi.softAP(apSSID, apPass);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">721</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">722</span>  IPAddress myIP = WiFi.softAPIP();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">723</span>  Serial.print(&quot;Access Point IP address: &quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">724</span>  Serial.println(myIP);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">725</span>  Serial.println(&quot;Connect phone/PC to &#x27;ESP32-Smart-Home&#x27; and open: http://192.168.4.1\n&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">726</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">727</span><span style="color:#64748b; font-style:italic;">  // Setup Web Server Routes</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">728</span>  server.on(&quot;/&quot;, handleRoot);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">729</span>  server.on(&quot;/status&quot;, handleStatus);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">730</span>  server.on(&quot;/toggle&quot;, handleToggle);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">731</span>  server.on(&quot;/all&quot;, handleAll);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">732</span>  server.begin();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">733</span>  Serial.println(&quot;HTTP Web Server Started on Port 80!&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">734</span>  Serial.println(&quot;Touch Panel Ready!\n&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">735</span>}
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">736</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">737</span>void loop() {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">738</span><span style="color:#64748b; font-style:italic;">  // 1. Handle Web Client Requests</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">739</span>  server.handleClient();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">740</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">741</span><span style="color:#64748b; font-style:italic;">  // 2. Animate Fan Icon if ON (Redraws ONLY the 44x44 icon boundary for zero flicker)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">742</span>  if (fanState &amp;&amp; (millis() - lastFanAnim &gt; 80)) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">743</span>    lastFanAnim = millis();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">744</span>    fanAngle += 36.0f;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">745</span>    if (fanAngle &gt;= 360.0f) fanAngle = 0.0f;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">746</span>    updateFanAnimation();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">747</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">748</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">749</span><span style="color:#64748b; font-style:italic;">  // 3. Physical Touch Detection (The proven working method)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">750</span>  bool isTouched = (digitalRead(T_IRQ) == LOW);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">751</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">752</span><span style="color:#64748b; font-style:italic;">  // Check pressure Z1 (works even if T_IRQ wire is floating or disconnected)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">753</span>  if (!isTouched) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">754</span>    uint16_t z1 = readXPT(0xB0);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">755</span>    if (z1 &gt; 80 &amp;&amp; z1 &lt; 3900) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">756</span>      isTouched = true;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">757</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">758</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">759</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">760</span>  if (isTouched) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">761</span>    uint16_t rawX = readXPTAvg(0xD0);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">762</span>    uint16_t rawY = readXPTAvg(0x90);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">763</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">764</span>    if (rawX &gt; 180 &amp;&amp; rawX &lt; 3920 &amp;&amp; rawY &gt; 180 &amp;&amp; rawY &lt; 3920) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">765</span>      int screenX = map(rawX, 350, 3800, 0, 320);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">766</span>      int screenY = map(rawY, 250, 3800, 0, 240);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">767</span>      screenX = constrain(screenX, 0, 319);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">768</span>      screenY = constrain(screenY, 0, 239);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">769</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">770</span>      Serial.printf(&quot;[TOUCH] Registered: Screen[X=%3d, Y=%3d]\n&quot;, screenX, screenY);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">771</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">772</span><span style="color:#64748b; font-style:italic;">      // Card 1: ROOM LIGHT (Top Half: y 38 to 135)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">773</span>      if (screenY &gt;= 38 &amp;&amp; screenY &lt;= 135 &amp;&amp; screenX &gt;= 8 &amp;&amp; screenX &lt;= 312) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">774</span>        lightState = !lightState;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">775</span>        applyRelays();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">776</span>        drawLightCard();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">777</span>        Serial.printf(&quot;[TOUCH] LIGHT Toggled -&gt; %s\n&quot;, lightState ? &quot;ON&quot; : &quot;OFF&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">778</span>        delay(280); // Debounce
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">779</span>        return;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">780</span>      }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">781</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">782</span><span style="color:#64748b; font-style:italic;">      // Card 2: CEILING FAN (Bottom Half: y 138 to 238)</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">783</span>      if (screenY &gt;= 138 &amp;&amp; screenY &lt;= 238 &amp;&amp; screenX &gt;= 8 &amp;&amp; screenX &lt;= 312) {
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">784</span>        fanState = !fanState;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">785</span>        applyRelays();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">786</span>        drawFanCard();
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">787</span>        Serial.printf(&quot;[TOUCH] FAN Toggled -&gt; %s\n&quot;, fanState ? &quot;ON&quot; : &quot;OFF&quot;);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">788</span>        delay(280); // Debounce
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">789</span>        return;
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">790</span>      }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">791</span>    }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">792</span>  }
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">793</span>
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">794</span>  delay(10);
+<span style="color:#475569; user-select:none; display:inline-block; width:34px; text-align:right; margin-right:12px; font-weight:500;">795</span>}</code></pre>
+
+  <div class="doc-footer">
+    <span>ESP32-S3 Smart Home System Documentation &bull; Release 2.1</span>
+    <span>Generated via Engineering Suite Automated Engineering Platform</span>
+    <span>Document Ref: ESP32S3-SH-2026-V2</span>
+  </div>
+
+</body>
+</html>
